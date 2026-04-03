@@ -4,6 +4,13 @@ namespace ECommerce.Pedidos.Dominio.Entidades;
 
 public sealed class Produto
 {
+    private Produto()
+    {
+        Id = Guid.Empty;
+        Nome = string.Empty;
+        Preco = 0;
+    }
+
     public Produto(Guid id, string nome, decimal preco)
     {
         Id = id;
@@ -11,9 +18,9 @@ public sealed class Produto
         Preco = preco;
     }
 
-    public Guid Id { get; }
-    public string Nome { get; }
-    public decimal Preco { get; }
+    public Guid Id { get; private set; }
+    public string Nome { get; private set; }
+    public decimal Preco { get; private set; }
 
     public static ResultadoDominio<Produto> Criar(Guid id, string nome, decimal preco)
     {

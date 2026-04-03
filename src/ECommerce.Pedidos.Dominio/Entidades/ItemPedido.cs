@@ -4,6 +4,14 @@ namespace ECommerce.Pedidos.Dominio.Entidades;
 
 public sealed class ItemPedido
 {
+    private ItemPedido()
+    {
+        ProdutoId = Guid.Empty;
+        NomeProduto = string.Empty;
+        PrecoUnitario = 0;
+        Quantidade = 0;
+    }
+
     public ItemPedido(Guid produtoId, string nomeProduto, decimal precoUnitario, int quantidade)
     {
         ProdutoId = produtoId;
@@ -12,10 +20,10 @@ public sealed class ItemPedido
         Quantidade = quantidade;
     }
 
-    public Guid ProdutoId { get; }
-    public string NomeProduto { get; }
-    public decimal PrecoUnitario { get; }
-    public int Quantidade { get; }
+    public Guid ProdutoId { get; private set; }
+    public string NomeProduto { get; private set; }
+    public decimal PrecoUnitario { get; private set; }
+    public int Quantidade { get; private set; }
 
     public decimal Subtotal => PrecoUnitario * Quantidade;
 

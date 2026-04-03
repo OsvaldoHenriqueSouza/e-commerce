@@ -1,4 +1,6 @@
 using ECommerce.Pedidos.Infraestrutura.Persistencia.Contextos;
+using ECommerce.Pedidos.Infraestrutura.Persistencia.Repositorios;
+using ECommerce.Pedidos.Aplicacao.Contratos.Persistencia;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +20,9 @@ public static class InjecaoDependenciaInfraestrutura
 
         services.AddDbContext<PedidosDbContext>(options =>
             options.UseSqlServer(connectionString));
+
+        services.AddScoped<IPedidoRepositorio, PedidoRepositorio>();
+        services.AddScoped<IConsultaPedidos, ConsultaPedidos>();
 
         return services;
     }

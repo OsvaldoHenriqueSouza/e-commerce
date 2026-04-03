@@ -7,6 +7,14 @@ public sealed class Pedido
 {
     private readonly List<ItemPedido> _itens = new();
 
+    private Pedido()
+    {
+        Id = Guid.Empty;
+        Comprador = null!;
+        Status = StatusPedido.Iniciado;
+        DataCriacaoUtc = DateTimeOffset.UtcNow;
+    }
+
     private Pedido(Guid id, Comprador comprador, StatusPedido status)
     {
         Id = id;
@@ -15,10 +23,10 @@ public sealed class Pedido
         DataCriacaoUtc = DateTimeOffset.UtcNow;
     }
 
-    public Guid Id { get; }
-    public Comprador Comprador { get; }
+    public Guid Id { get; private set; }
+    public Comprador Comprador { get; private set; }
     public StatusPedido Status { get; private set; }
-    public DateTimeOffset DataCriacaoUtc { get; }
+    public DateTimeOffset DataCriacaoUtc { get; private set; }
 
     public IReadOnlyCollection<ItemPedido> Itens => _itens;
 
