@@ -1,0 +1,14 @@
+.idea/
+.vs/
+
+**/bin/
+**/obj/
+
+# Rider / ReSharper
+_ReSharper*/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates

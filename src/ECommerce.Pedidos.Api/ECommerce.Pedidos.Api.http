@@ -1,0 +1,6 @@
+@ECommerce.Pedidos.Api_HostAddress = http://localhost:5140
+
+GET {{ECommerce.Pedidos.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
