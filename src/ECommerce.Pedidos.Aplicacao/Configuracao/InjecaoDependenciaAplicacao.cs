@@ -1,5 +1,5 @@
 using FluentValidation;
-using FluentValidation.AspNetCore;
+using ECommerce.Pedidos.Aplicacao.Mediator.Comportamentos;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,8 +12,9 @@ public static class InjecaoDependenciaAplicacao
         services.AddMediatR(config =>
             config.RegisterServicesFromAssembly(typeof(InjecaoDependenciaAplicacao).Assembly));
 
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidacaoComportamento<,>));
+
         services.AddValidatorsFromAssembly(typeof(InjecaoDependenciaAplicacao).Assembly);
-        services.AddFluentValidationAutoValidation();
 
         return services;
     }
