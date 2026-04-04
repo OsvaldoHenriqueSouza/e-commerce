@@ -12,7 +12,7 @@ namespace ECommerce.Pedidos.Api.Controllers.V1;
 
 [ApiController]
 [ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/pedidos")]
+[Route("api/v{version:apiVersion}/orders")]
 public sealed class PedidosController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -40,7 +40,7 @@ public sealed class PedidosController : ControllerBase
         }
 
         CriarPedidoRespostaAplicacao resposta = resultado.Valor!;
-        var location = $"/api/v1/pedidos/{resposta.PedidoId}";
+        var location = $"/api/v1/orders/{resposta.PedidoId}";
 
         return Created(location, new CriarPedidoRespostaApi(resposta.PedidoId, resposta.Status, resposta.ValorTotal));
     }
