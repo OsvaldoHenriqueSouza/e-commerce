@@ -36,7 +36,7 @@ public sealed class PedidoRepositorio : IPedidoRepositorio
 
     public async Task RemoverAsync(Pedido pedido, CancellationToken cancellationToken)
     {
-        _dbContext.Pedidos.Remove(pedido);
+        _dbContext.Pedidos.Update(pedido);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }
