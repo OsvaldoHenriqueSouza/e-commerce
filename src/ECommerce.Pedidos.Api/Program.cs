@@ -1,5 +1,8 @@
 using ECommerce.Pedidos.Aplicacao.Configuracao;
 using ECommerce.Pedidos.Infraestrutura.Configuracao;
+using ECommerce.Pedidos.Infraestrutura.Persistencia.Contextos;
+using ECommerce.Pedidos.Infraestrutura.Persistencia.Seed;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,12 +22,24 @@ builder.Services
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddHealthChecks();
+
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
 builder.Services.AdicionarAplicacao();
 builder.Services.AdicionarInfraestrutura(builder.Configuration);
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetService<PedidosDbContext>();
+    if (dbContext is not null)
+    {
+        await dbContext.Database.MigrateAsync();
+        await PedidosDbContextSeed.SeedAsync(dbContext);
+    }
+}
 
 app.UseExceptionHandler();
 
@@ -37,5 +52,7 @@ if (app.Environment.IsDevelopment())
 app.UseStatusCodePages();
 
 app.MapControllers();
+
+app.MapHealthChecks("/health");
 
 app.Run();
