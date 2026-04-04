@@ -5,6 +5,8 @@ using ECommerce.Pedidos.Dominio.Enumeracoes;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
+using AlterarPedidoComandoAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.AlterarPedido.AlterarPedidoComando;
+using AlterarPedidoRespostaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.AlterarPedido.AlterarPedidoResposta;
 using ListarPedidosConsultaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos.ListarPedidosConsulta;
 using ListarPedidosRespostaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos.ListarPedidosResposta;
 using ObterPedidoPorIdConsultaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ObterPedidoPorId.ObterPedidoPorIdConsulta;
@@ -81,5 +83,37 @@ public sealed class OrdersController : ControllerBase
                 i.PrecoUnitario,
                 i.Quantidade,
                 i.Subtotal)).ToList()));
+    }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(AlterarPedidoResposta), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Alterar(
+        [FromRoute] Guid id,
+        [FromBody] AlterarPedidoRequisicao requisicao,
+        CancellationToken cancellationToken)
+    {
+        var comando = new AlterarPedidoComandoAplicacao(
+            id,
+            requisicao.Itens.Select(i => new ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.AlterarPedido.AlterarPedidoItemComando(
+                i.ProdutoId,
+                i.NomeProduto,
+                i.PrecoUnitario,
+                i.Quantidade)).ToList());
+
+        var resultado = await _mediator.Send(comando, cancellationToken);
+
+        if (!resultado.Sucesso)
+        {
+            return this.ParaActionResult(resultado);
+        }
+
+        AlterarPedidoRespostaAplicacao resposta = resultado.Valor!;
+
+        return Ok(new AlterarPedidoResposta(
+            resposta.PedidoId,
+            resposta.Status,
+            resposta.ValorTotal));
     }
 }
