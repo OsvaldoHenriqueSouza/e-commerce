@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 using AlterarPedidoComandoAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.AlterarPedido.AlterarPedidoComando;
 using AlterarPedidoRespostaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.AlterarPedido.AlterarPedidoResposta;
+using CancelarPedidoComandoAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.CancelarPedido.CancelarPedidoComando;
 using ListarPedidosConsultaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos.ListarPedidosConsulta;
 using ListarPedidosRespostaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos.ListarPedidosResposta;
 using ObterPedidoPorIdConsultaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ObterPedidoPorId.ObterPedidoPorIdConsulta;
@@ -115,5 +116,22 @@ public sealed class OrdersController : ControllerBase
             resposta.PedidoId,
             resposta.Status,
             resposta.ValorTotal));
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Cancelar([FromRoute] Guid id, CancellationToken cancellationToken)
+    {
+        var comando = new CancelarPedidoComandoAplicacao(id);
+        var resultado = await _mediator.Send(comando, cancellationToken);
+
+        if (!resultado.Sucesso)
+        {
+            return this.ParaActionResult(resultado);
+        }
+
+        return NoContent();
     }
 }
