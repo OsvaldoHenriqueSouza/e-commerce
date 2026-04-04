@@ -1,4 +1,6 @@
 using FluentValidation;
+using ECommerce.Pedidos.Aplicacao.Cache;
+using ECommerce.Pedidos.Aplicacao.Contratos.Cache;
 using ECommerce.Pedidos.Aplicacao.Mediator.Comportamentos;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +15,10 @@ public static class InjecaoDependenciaAplicacao
             config.RegisterServicesFromAssembly(typeof(InjecaoDependenciaAplicacao).Assembly));
 
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidacaoComportamento<,>));
+
+        services.AddMemoryCache();
+        services.AddSingleton<IPedidoCache, PedidoCache>();
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(CacheComportamento<,>));
 
         services.AddValidatorsFromAssembly(typeof(InjecaoDependenciaAplicacao).Assembly);
 

@@ -1,5 +1,6 @@
 using ECommerce.Pedidos.Aplicacao.Contratos.Persistencia;
 using ECommerce.Pedidos.Aplicacao.Contratos.Persistencia.Filtros;
+using ECommerce.Pedidos.Aplicacao.Contratos.Cache;
 using ECommerce.Pedidos.Aplicacao.Resultados;
 using MediatR;
 
@@ -8,14 +9,18 @@ namespace ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos;
 public sealed class ListarPedidosHandler : IRequestHandler<ListarPedidosConsulta, ResultadoAplicacao<ListarPedidosResposta>>
 {
     private readonly IConsultaPedidos _consultaPedidos;
+    private readonly IPedidoCache _pedidoCache;
 
-    public ListarPedidosHandler(IConsultaPedidos consultaPedidos)
+    public ListarPedidosHandler(IConsultaPedidos consultaPedidos, IPedidoCache pedidoCache)
     {
         _consultaPedidos = consultaPedidos;
+        _pedidoCache = pedidoCache;
     }
 
     public async Task<ResultadoAplicacao<ListarPedidosResposta>> Handle(ListarPedidosConsulta request, CancellationToken cancellationToken)
     {
+        _pedidoCache.RegistrarChaveListagem(request.ChaveCache);
+
         var filtro = new FiltroListagemPedidos(
             request.CompradorId,
             request.Status,

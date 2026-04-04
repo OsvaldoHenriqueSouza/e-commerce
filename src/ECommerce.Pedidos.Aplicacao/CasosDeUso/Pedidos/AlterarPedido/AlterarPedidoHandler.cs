@@ -1,4 +1,5 @@
 using ECommerce.Pedidos.Aplicacao.Contratos.Persistencia;
+using ECommerce.Pedidos.Aplicacao.Contratos.Cache;
 using ECommerce.Pedidos.Aplicacao.Resultados;
 using ECommerce.Pedidos.Dominio.Entidades;
 using MediatR;
@@ -8,10 +9,12 @@ namespace ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.AlterarPedido;
 public sealed class AlterarPedidoHandler : IRequestHandler<AlterarPedidoComando, ResultadoAplicacao<AlterarPedidoResposta>>
 {
     private readonly IPedidoRepositorio _pedidoRepositorio;
+    private readonly IPedidoCache _pedidoCache;
 
-    public AlterarPedidoHandler(IPedidoRepositorio pedidoRepositorio)
+    public AlterarPedidoHandler(IPedidoRepositorio pedidoRepositorio, IPedidoCache pedidoCache)
     {
         _pedidoRepositorio = pedidoRepositorio;
+        _pedidoCache = pedidoCache;
     }
 
     public async Task<ResultadoAplicacao<AlterarPedidoResposta>> Handle(AlterarPedidoComando request, CancellationToken cancellationToken)
@@ -51,6 +54,8 @@ public sealed class AlterarPedidoHandler : IRequestHandler<AlterarPedidoComando,
         }
 
         await _pedidoRepositorio.AtualizarAsync(pedido, cancellationToken);
+
+        _pedidoCache.InvalidarPorPedidoId(pedido.Id);
 
         return ResultadoAplicacao<AlterarPedidoResposta>.Ok(new AlterarPedidoResposta(
             pedido.Id,
