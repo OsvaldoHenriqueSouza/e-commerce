@@ -1,9 +1,12 @@
 using Asp.Versioning;
 using ECommerce.Pedidos.Api.Configuracao;
 using ECommerce.Pedidos.Api.Contratos.Pedidos;
+using ECommerce.Pedidos.Dominio.Enumeracoes;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
+using ListarPedidosConsultaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos.ListarPedidosConsulta;
+using ListarPedidosRespostaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos.ListarPedidosResposta;
 using ObterPedidoPorIdConsultaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ObterPedidoPorId.ObterPedidoPorIdConsulta;
 using ObterPedidoPorIdRespostaAplicacao = ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ObterPedidoPorId.ObterPedidoPorIdResposta;
 
@@ -19,6 +22,34 @@ public sealed class OrdersController : ControllerBase
     public OrdersController(IMediator mediator)
     {
         _mediator = mediator;
+    }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(ListarPedidosResposta), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Listar(
+        [FromQuery] Guid? compradorId,
+        [FromQuery] StatusPedido? status,
+        CancellationToken cancellationToken)
+    {
+        var consulta = new ListarPedidosConsultaAplicacao(compradorId, status);
+        var resultado = await _mediator.Send(consulta, cancellationToken);
+
+        if (!resultado.Sucesso)
+        {
+            return this.ParaActionResult(resultado);
+        }
+
+        ListarPedidosRespostaAplicacao resposta = resultado.Valor!;
+
+        return Ok(new ListarPedidosResposta(
+            resposta.Pedidos.Select(p => new ListarPedidosPedidoResposta(
+                p.PedidoId,
+                p.Status,
+                p.DataCriacaoUtc,
+                p.CompradorId,
+                p.NomeComprador,
+                p.ValorTotal)).ToList()));
     }
 
     [HttpGet("{id:guid}")]
