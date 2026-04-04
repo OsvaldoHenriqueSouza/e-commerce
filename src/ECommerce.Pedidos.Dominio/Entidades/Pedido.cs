@@ -7,6 +7,15 @@ public sealed class Pedido
 {
     private readonly List<ItemPedido> _itens = new();
 
+    private static readonly IReadOnlyDictionary<StatusPedido, IReadOnlySet<StatusPedido>> _transicoesPermitidas =
+        new Dictionary<StatusPedido, IReadOnlySet<StatusPedido>>
+        {
+            [StatusPedido.Iniciado] = new HashSet<StatusPedido> { StatusPedido.Processado, StatusPedido.Cancelado },
+            [StatusPedido.Processado] = new HashSet<StatusPedido> { StatusPedido.Enviado, StatusPedido.Cancelado },
+            [StatusPedido.Enviado] = new HashSet<StatusPedido>(),
+            [StatusPedido.Cancelado] = new HashSet<StatusPedido>()
+        };
+
     private Pedido()
     {
         Id = Guid.Empty;
@@ -97,36 +106,34 @@ public sealed class Pedido
         return ResultadoDominio.Ok();
     }
 
-    public ResultadoDominio Processar()
+    private ResultadoDominio TransicionarPara(StatusPedido novoStatus, string mensagemErro)
     {
-        if (Status != StatusPedido.Iniciado)
+        if (Status == novoStatus)
         {
-            return ResultadoDominio.Falha("pedido.transicao_invalida", "Apenas pedidos iniciados podem ser processados.");
+            return ResultadoDominio.Falha("pedido.transicao_invalida", mensagemErro);
         }
 
-        Status = StatusPedido.Processado;
+        if (!_transicoesPermitidas.TryGetValue(Status, out var permitidos) || !permitidos.Contains(novoStatus))
+        {
+            return ResultadoDominio.Falha("pedido.transicao_invalida", mensagemErro);
+        }
+
+        Status = novoStatus;
         return ResultadoDominio.Ok();
+    }
+
+    public ResultadoDominio Processar()
+    {
+        return TransicionarPara(StatusPedido.Processado, "Apenas pedidos iniciados podem ser processados.");
     }
 
     public ResultadoDominio Enviar()
     {
-        if (Status != StatusPedido.Processado)
-        {
-            return ResultadoDominio.Falha("pedido.transicao_invalida", "Apenas pedidos processados podem ser enviados.");
-        }
-
-        Status = StatusPedido.Enviado;
-        return ResultadoDominio.Ok();
+        return TransicionarPara(StatusPedido.Enviado, "Apenas pedidos processados podem ser enviados.");
     }
 
     public ResultadoDominio Cancelar()
     {
-        if (Status != StatusPedido.Iniciado && Status != StatusPedido.Processado)
-        {
-            return ResultadoDominio.Falha("pedido.transicao_invalida", "Apenas pedidos iniciados ou processados podem ser cancelados.");
-        }
-
-        Status = StatusPedido.Cancelado;
-        return ResultadoDominio.Ok();
+        return TransicionarPara(StatusPedido.Cancelado, "Apenas pedidos iniciados ou processados podem ser cancelados.");
     }
 }
