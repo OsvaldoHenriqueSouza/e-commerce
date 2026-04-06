@@ -2,6 +2,7 @@ using ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.AlterarPedido;
 using ECommerce.Pedidos.Dominio.Enumeracoes;
 using ECommerce.Pedidos.Testes.Builders;
 using ECommerce.Pedidos.Testes.Fakes;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ECommerce.Pedidos.Testes;
 
@@ -12,7 +13,7 @@ public sealed class AlterarPedidoHandlerTests
     {
         var repo = new PedidoRepositorioFake();
         var cache = new PedidoCacheFake();
-        var handler = new AlterarPedidoHandler(repo, cache);
+        var handler = new AlterarPedidoHandler(repo, cache, NullLogger<AlterarPedidoHandler>.Instance);
 
         var cmd = new AlterarPedidoComando(
             PedidoId: Guid.NewGuid(),
@@ -37,7 +38,7 @@ public sealed class AlterarPedidoHandlerTests
         repo.Seed(pedido);
 
         var cache = new PedidoCacheFake();
-        var handler = new AlterarPedidoHandler(repo, cache);
+        var handler = new AlterarPedidoHandler(repo, cache, NullLogger<AlterarPedidoHandler>.Instance);
 
         var cmd = new AlterarPedidoComando(
             PedidoId: pedido.Id,
@@ -68,7 +69,7 @@ public sealed class AlterarPedidoHandlerTests
         repo.Seed(pedido);
 
         var cache = new PedidoCacheFake();
-        var handler = new AlterarPedidoHandler(repo, cache);
+        var handler = new AlterarPedidoHandler(repo, cache, NullLogger<AlterarPedidoHandler>.Instance);
 
         var cmd = new AlterarPedidoComando(
             PedidoId: pedido.Id,

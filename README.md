@@ -1,30 +1,99 @@
 # ECommerce.Pedidos
 
-API REST para gestão de pedidos (Clean Architecture) com:
+API REST para gestão de pedidos de e-commerce, construída com Clean Architecture em .NET 8.
+
+## Funcionalidades
 
 - Criação de pedido
-- Busca por id
-- Listagem com filtros
+- Busca por ID
+- Listagem com filtros (comprador, status)
 - Alteração de itens
-- Cancelamento lógico
+- Cancelamento lógico (soft delete)
 - Cache em consultas (MemoryCache via MediatR pipeline)
+
+## Arquitetura
+
+O projeto segue **Clean Architecture** com separação em 4 camadas:
+
+```
+ECommerce.Pedidos.sln
+├── src/
+│   ├── ECommerce.Pedidos.Dominio        → Entidades, enums e regras de negócio
+│   ├── ECommerce.Pedidos.Aplicacao      → Casos de uso (CQRS), contratos e validações
+│   ├── ECommerce.Pedidos.Infraestrutura → Persistência (EF Core), repositórios e cache
+│   └── ECommerce.Pedidos.Api            → Controllers, DTOs de API e configuração
+└── tests/
+    └── ECommerce.Pedidos.Testes         → Testes de unidade (xUnit)
+```
+
+### Fluxo de dependências
+
+```
+Api → Aplicação → Domínio
+Api → Infraestrutura → Aplicação → Domínio
+```
+
+O **Domínio** não depende de nenhuma camada externa (entidades ricas com regras encapsuladas).
+
+### Padrões utilizados
+
+| Padrão | Implementação |
+|---|---|
+| **CQRS** | Separação entre Comandos (escrita) e Consultas (leitura) via MediatR |
+| **Mediator** | MediatR como barramento de mensagens entre API e casos de uso |
+| **Result Pattern** | `ResultadoDominio` e `ResultadoAplicacao` — sem exceções para controle de fluxo |
+| **Problem Details (RFC 7807)** | Erros HTTP retornados como `ProblemDetails` com lista de erros estruturados |
+| **Pipeline Behaviors** | Validação (FluentValidation) e Cache executados automaticamente no pipeline do MediatR |
+| **Repository Pattern** | `IPedidoRepositorio` (escrita) e `IConsultaPedidos` (leitura) |
+
+### Cancelamento lógico
+
+O endpoint `DELETE /api/v1/orders/{id}` realiza **cancelamento lógico**: muda o status do pedido para `Cancelado` sem remover o registro do banco. Isso preserva o histórico de pedidos para auditoria e relatórios.
+
+### Regras de transição de status
+
+```
+Iniciado → Processado → Enviado
+    ↓           ↓
+ Cancelado   Cancelado
+```
+
+- Apenas pedidos **não processados** (status Iniciado) podem ser alterados
+- Apenas pedidos **iniciados ou processados** podem ser cancelados
+- Apenas pedidos **processados** podem ser enviados
 
 ## Pré-requisitos
 
+### Execução local
+
 - .NET SDK 8
-- SQL Server LocalDB (ou SQL Server) disponível
+- SQL Server LocalDB (ou SQL Server)
 
-## Configuração do banco
+### Execução com Docker
 
-A connection string em desenvolvimento fica em:
+- Docker e Docker Compose
 
-- `src/ECommerce.Pedidos.Api/appsettings.Development.json`
+## Rodar com Docker (recomendado)
 
-Por padrão:
+```bash
+docker compose up --build
+```
 
-- `Server=(localdb)\\MSSQLLocalDB;Database=ECommercePedidos;Trusted_Connection=True;TrustServerCertificate=True`
+A API sobe em `http://localhost:5140` com SQL Server já configurado e pronto.
 
-## Rodar do zero (passo-a-passo)
+Para parar:
+
+```bash
+docker compose down
+```
+
+Para parar e remover os dados do banco:
+
+```bash
+docker compose down -v
+```
+
+## Rodar localmente (sem Docker)
 
 1. Restaurar dependências
 
@@ -50,9 +119,19 @@ dotnet tool run dotnet-ef database update --project src\\ECommerce.Pedidos.Infra
 dotnet run --project src\\ECommerce.Pedidos.Api
 ```
 
-A API sobe (por padrão) em:
+A API sobe (por padrão) em `http://localhost:5140`.
 
-- `http://localhost:5140`
+## Configuração do banco
+
+A connection string em desenvolvimento fica em:
+
+- `src/ECommerce.Pedidos.Api/appsettings.Development.json`
+
+Por padrão:
+
+- `Server=(localdb)\\MSSQLLocalDB;Database=ECommercePedidos;Trusted_Connection=True;TrustServerCertificate=True`
+
+No Docker, a connection string é injetada automaticamente via variável de ambiente no `docker-compose.yml`.
 
 ## Seed mínimo (Comprador + Produtos)
 
@@ -72,31 +151,27 @@ Observação: atualmente os endpoints de pedido recebem os dados do produto no p
 
 - `GET /health`
 
-Exemplo:
+## Documentação da API
 
-```powershell
-curl http://localhost:5140/health
-```
-
-## Swagger
-
-Em Development:
+### Swagger UI (ambiente de desenvolvimento)
 
 - `http://localhost:5140/swagger`
 
+### OpenAPI Spec (sempre disponível)
+
+- `http://localhost:5140/swagger/v1/swagger.json`
+
+A especificação OpenAPI é gerada independentemente da UI interativa e está sempre disponível, inclusive em produção.
+
 ## Endpoints principais (v1)
 
-Base:
-
-- `http://localhost:5140/api/v1/orders`
+Base: `http://localhost:5140/api/v1/orders`
 
 ### Criar pedido
 
 `POST /api/v1/orders`
 
-Exemplo:
-
-```powershell
+```bash
 curl -X POST http://localhost:5140/api/v1/orders \
   -H "Content-Type: application/json" \
   -d '{
@@ -113,11 +188,11 @@ curl -X POST http://localhost:5140/api/v1/orders \
   }'
 ```
 
-### Obter pedido por id
+### Obter pedido por ID
 
 `GET /api/v1/orders/{id}`
 
-```powershell
+```bash
 curl http://localhost:5140/api/v1/orders/SEU_PEDIDO_ID
 ```
 
@@ -127,7 +202,7 @@ curl http://localhost:5140/api/v1/orders/SEU_PEDIDO_ID
 
 - `status`: `Iniciado | Processado | Enviado | Cancelado`
 
-```powershell
+```bash
 curl "http://localhost:5140/api/v1/orders?compradorId=11111111-1111-1111-1111-111111111111&status=Iniciado"
 ```
 
@@ -135,7 +210,7 @@ curl "http://localhost:5140/api/v1/orders?compradorId=11111111-1111-1111-1111-11
 
 `PUT /api/v1/orders/{id}`
 
-```powershell
+```bash
 curl -X PUT http://localhost:5140/api/v1/orders/SEU_PEDIDO_ID \
   -H "Content-Type: application/json" \
   -d '{
@@ -154,12 +229,12 @@ curl -X PUT http://localhost:5140/api/v1/orders/SEU_PEDIDO_ID \
 
 `DELETE /api/v1/orders/{id}`
 
-```powershell
+```bash
 curl -X DELETE http://localhost:5140/api/v1/orders/SEU_PEDIDO_ID
 ```
 
 ## Rodar testes
 
 ```powershell
-dotnet test -c Release
+dotnet test
 ```

@@ -2,6 +2,7 @@ using ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.CancelarPedido;
 using ECommerce.Pedidos.Dominio.Enumeracoes;
 using ECommerce.Pedidos.Testes.Builders;
 using ECommerce.Pedidos.Testes.Fakes;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ECommerce.Pedidos.Testes;
 
@@ -12,7 +13,7 @@ public sealed class CancelarPedidoHandlerTests
     {
         var repo = new PedidoRepositorioFake();
         var cache = new PedidoCacheFake();
-        var handler = new CancelarPedidoHandler(repo, cache);
+        var handler = new CancelarPedidoHandler(repo, cache, NullLogger<CancelarPedidoHandler>.Instance);
 
         var cmd = new CancelarPedidoComando(Guid.NewGuid());
         var resultado = await handler.Handle(cmd, CancellationToken.None);
@@ -31,7 +32,7 @@ public sealed class CancelarPedidoHandlerTests
         repo.Seed(pedido);
 
         var cache = new PedidoCacheFake();
-        var handler = new CancelarPedidoHandler(repo, cache);
+        var handler = new CancelarPedidoHandler(repo, cache, NullLogger<CancelarPedidoHandler>.Instance);
 
         var cmd = new CancelarPedidoComando(pedido.Id);
         var resultado = await handler.Handle(cmd, CancellationToken.None);
@@ -56,7 +57,7 @@ public sealed class CancelarPedidoHandlerTests
         repo.Seed(pedido);
 
         var cache = new PedidoCacheFake();
-        var handler = new CancelarPedidoHandler(repo, cache);
+        var handler = new CancelarPedidoHandler(repo, cache, NullLogger<CancelarPedidoHandler>.Instance);
 
         var cmd = new CancelarPedidoComando(pedido.Id);
         var resultado = await handler.Handle(cmd, CancellationToken.None);

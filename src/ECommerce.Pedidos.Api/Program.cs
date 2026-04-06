@@ -3,6 +3,7 @@ using ECommerce.Pedidos.Infraestrutura.Configuracao;
 using ECommerce.Pedidos.Infraestrutura.Persistencia.Contextos;
 using ECommerce.Pedidos.Infraestrutura.Persistencia.Seed;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,18 @@ builder.Services
     .AddMvc();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "ECommerce.Pedidos API",
+        Version = "v1",
+        Description = "API RESTful para gestão de pedidos de e-commerce. "
+            + "Permite criar, listar, alterar e cancelar pedidos com regras de transição de status."
+    });
+});
 
 builder.Services.AddHealthChecks();
 
@@ -43,10 +55,14 @@ using (var scope = app.Services.CreateScope())
 
 app.UseExceptionHandler();
 
+app.UseSwagger();
+
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "ECommerce.Pedidos API v1");
+    });
 }
 
 app.UseStatusCodePages();

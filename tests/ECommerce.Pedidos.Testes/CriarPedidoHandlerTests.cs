@@ -1,6 +1,7 @@
 using ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.CriarPedido;
 using ECommerce.Pedidos.Dominio.Enumeracoes;
 using ECommerce.Pedidos.Testes.Fakes;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ECommerce.Pedidos.Testes;
 
@@ -10,7 +11,7 @@ public sealed class CriarPedidoHandlerTests
     public async Task Deve_criar_pedido_quando_comando_for_valido()
     {
         var repo = new PedidoRepositorioFake();
-        var handler = new CriarPedidoHandler(repo);
+        var handler = new CriarPedidoHandler(repo, NullLogger<CriarPedidoHandler>.Instance);
 
         var cmd = new CriarPedidoComando(
             CompradorId: Guid.NewGuid(),
@@ -33,7 +34,7 @@ public sealed class CriarPedidoHandlerTests
     public async Task Deve_retornar_falha_quando_item_for_invalido()
     {
         var repo = new PedidoRepositorioFake();
-        var handler = new CriarPedidoHandler(repo);
+        var handler = new CriarPedidoHandler(repo, NullLogger<CriarPedidoHandler>.Instance);
 
         var cmd = new CriarPedidoComando(
             CompradorId: Guid.NewGuid(),
