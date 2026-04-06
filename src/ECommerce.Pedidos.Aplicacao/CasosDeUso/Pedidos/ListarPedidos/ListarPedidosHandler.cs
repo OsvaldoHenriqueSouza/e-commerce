@@ -30,7 +30,7 @@ public sealed class ListarPedidosHandler : IRequestHandler<ListarPedidosConsulta
         var pedidos = await _consultaPedidos.ListarAsync(filtro, cancellationToken);
 
         var resposta = new ListarPedidosResposta(
-            pedidos.Select(p => new ListarPedidosPedidoResposta(
+            pedidos.Select(p => new PedidoResumoResposta(
                 p.Id,
                 p.Status,
                 p.DataCriacaoUtc,
