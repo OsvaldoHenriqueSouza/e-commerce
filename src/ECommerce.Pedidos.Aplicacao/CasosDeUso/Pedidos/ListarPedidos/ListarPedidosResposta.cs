@@ -3,10 +3,10 @@ using ECommerce.Pedidos.Dominio.Enumeracoes;
 namespace ECommerce.Pedidos.Aplicacao.CasosDeUso.Pedidos.ListarPedidos;
 
 public sealed record ListarPedidosResposta(
-    IReadOnlyList<ListarPedidosPedidoResposta> Pedidos
+    IReadOnlyList<PedidoResumoResposta> Pedidos
 );
 
-public sealed record ListarPedidosPedidoResposta(
+public sealed record PedidoResumoResposta(
     Guid PedidoId,
     StatusPedido Status,
     DateTimeOffset DataCriacaoUtc,
